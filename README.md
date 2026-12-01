@@ -34,3 +34,8 @@ Results and exact qualification limits will be recorded after hosted observation
 
 An operator-authored control PR checks ordinary event registration separately
 from workflow-token PR creation. It is not evidence of bot-authored event behavior.
+
+`Pending queue rehearsal` tests GitHub's native `queue: max` with a bounded,
+no-write 40-second job. Burst runs must all finish without overlap or pending-run
+replacement. Failure and retry are separate run-attempt evidence; this does not
+qualify publication, deployment or generated-PR deduplication.

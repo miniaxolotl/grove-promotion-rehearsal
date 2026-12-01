@@ -11,4 +11,4 @@ curl --fail --location --silent --show-error --connect-timeout 5 --max-time 30 \
   --output "$directory/actionlint.tar.gz"
 printf '%s  %s\n' "$expected" "$directory/actionlint.tar.gz" | sha256sum --check --status
 tar -xzf "$directory/actionlint.tar.gz" -C "$directory" actionlint
-"$directory/actionlint" "$@"
+node scripts/queue-lint.mjs "$directory/actionlint" "$@"
