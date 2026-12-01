@@ -1,0 +1,28 @@
+name: Pending queue rehearsal
+on:
+  workflow_dispatch:
+    inputs:
+      result:
+        type: choice
+        options: [pass, fail]
+        default: pass
+permissions:
+  contents: read
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+  queue: max
+jobs:
+  observe:
+    if: github.repository == 'miniaxolotl/grove-promotion-rehearsal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Hold the synthetic queue owner for a bounded observation window
+        run: |
+          date -u +%FT%TZ
+          sleep 40
+          date -u +%FT%TZ
+          test "$EXPECTED" = pass
+        env:
+          EXPECTED: ${{ inputs.result }}
