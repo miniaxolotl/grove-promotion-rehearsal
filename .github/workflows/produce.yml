@@ -1,0 +1,43 @@
+name: Produce synthetic PR
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Generated PR family
+        type: choice
+        options: [release, promotion]
+        required: true
+      result:
+        description: Intentional CI result
+        type: choice
+        options: [pass, fail]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: synthetic-producer
+  cancel-in-progress: false
+jobs:
+  produce:
+    if: github.repository == 'miniaxolotl/grove-promotion-rehearsal' && github.ref == 'refs/heads/development' && github.ref_protected == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.21.0"
+      - run: node --test
+      - name: Create synthetic PR and explicitly dispatch its CI
+        run: node scripts/produce-cli.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CASE_KIND: ${{ inputs.kind }}
+          CASE_RESULT: ${{ inputs.result }}

@@ -1,0 +1,16 @@
+name: No-write Deploy
+on:
+  push:
+    branches: [production]
+permissions:
+  contents: read
+jobs:
+  record:
+    if: github.repository == 'miniaxolotl/grove-promotion-rehearsal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record event only; no provider, publication or deployment
+        run: printf 'Synthetic production push observed at %s\n' "$SOURCE"
+        env:
+          SOURCE: ${{ github.sha }}

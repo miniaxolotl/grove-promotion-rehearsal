@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [development, production]
+  pull_request:
+    branches: [development, production]
+  workflow_dispatch:
+    inputs:
+      expected_head:
+        description: Exact generated head (empty for independent source validation)
+        type: string
+        default: ""
+      pr:
+        description: Synthetic PR association
+        type: string
+        default: ""
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  validation:
+    name: Synthetic validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.21.0"
+      - run: node --test
+      - run: bash scripts/actionlint.sh
+      - run: node scripts/verify.mjs
+        env:
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
+  gate:
+    name: CI Gate
+    if: always()
+    needs: validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.validation.result }}
