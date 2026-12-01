@@ -31,3 +31,6 @@ fixture. Inspect and record any approval-required native run before approving it
 Never describe operator approval or an operator-authored merge as bot automation.
 
 Results and exact qualification limits will be recorded after hosted observation.
+
+An operator-authored control PR checks ordinary event registration separately
+from workflow-token PR creation. It is not evidence of bot-authored event behavior.
